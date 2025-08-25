@@ -3,245 +3,281 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#2b2b2b" />
-  <!-- iOS PWA bits -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="GreyCalc Pro" />
-  <!-- Optional: if you add icons later, point these to real PNGs -->
-  <link rel="apple-touch-icon" href="icons/icon-180.png" />
-  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#1b1b1f" />
 
-  <title>GreyCalc Pro</title>
+  <!-- iOS app-like behavior -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="cælc" />
+
+  <title>cælc</title>
+
   <style>
-    :root{
-      --bg:#1f1f1f;
-      --panel:#2a2a2a;
-      --panel-2:#333333;
-      --text:#eaeaea;
-      --muted:#a9a9a9;
-      --accent:#4d4d4d;
-      --key:#3a3a3a;
-      --key-hi:#4a4a4a;
-      --key-op:#555555;
-      --safe-top: env(safe-area-inset-top);
-      --safe-bottom: env(safe-area-inset-bottom);
-      --radius:14px;
-    }
-    *{box-sizing:border-box}
+    /* --- Reset / Base --- */
+    *,*::before,*::after{box-sizing:border-box}
     html,body{height:100%}
     body{
       margin:0;
-      background:linear-gradient(180deg,#232323, #1b1b1b);
-      color:var(--text);
-      font:16px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
       -webkit-font-smoothing:antialiased;
-      display:flex; align-items:stretch; justify-content:center;
+      font:16px ui-sans-serif, system-ui, -apple-system, "SF Pro Text", Segoe UI, Roboto, Helvetica, Arial;
+      color:#e8e8ec;
+      background: radial-gradient(120% 120% at 50% 0%, #2a2a2f 0%, #1a1a1e 65%, #121214 100%) fixed;
     }
-    .app{
-      width:100%;
-      max-width:520px;
-      margin:auto;
-      padding-top:calc(12px + var(--safe-top));
-      padding-bottom:calc(12px + var(--safe-bottom));
-      display:flex; flex-direction:column; gap:12px;
+    :root{
+      --safe-top: env(safe-area-inset-top);
+      --safe-bottom: env(safe-area-inset-bottom);
+      --card:#1b1b1f;
+      --card-2:#222228;
+      --border:#2c2c32;
+      --muted:#a7a7b0;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    .wrap{
+      min-height:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding: calc(14px + var(--safe-top)) 16px calc(14px + var(--safe-bottom));
+    }
+    .phone-frame{
+      width:min(420px, 92vw);
+      border-radius: 34px;
+      padding: 14px;
+      background: linear-gradient(180deg,#2c2c31,#1c1c20);
+      box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 30px 80px rgba(0,0,0,.5);
     }
     .chrome{
+      border-radius: 26px;
+      padding: 14px;
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .topbar{
       display:flex; align-items:center; justify-content:space-between;
-      padding:12px 16px; border-radius:var(--radius);
-      background:linear-gradient(180deg, var(--panel), var(--panel-2));
-      box-shadow:0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.35);
+      padding: 8px 10px 6px;
     }
     .brand{
-      display:flex; align-items:center; gap:12px;
-      letter-spacing:0.2px; user-select:none;
+      display:flex; align-items:center; gap:10px; user-select:none;
     }
-    .badge{
-      width:28px; height:28px; border-radius:8px;
-      background:linear-gradient(180deg,#3b3b3b,#2c2c2c);
-      display:grid; place-items:center;
-      box-shadow: 0 1px 0 rgba(255,255,255,0.05) inset;
-      font-weight:700; color:#cfcfcf;
+    .logo{
+      min-width:28px; height:28px; padding:0 8px; border-radius:9px;
+      background: linear-gradient(180deg,#3c3c43,#2b2b31);
+      display:grid; place-items:center; font-weight:800; color:#d7d7dd;
+      box-shadow: 0 1px 0 rgba(255,255,255,.05) inset;
+      font-variant-ligatures: none;
     }
-    .title{font-weight:700}
-    .subtitle{font-size:12px; color:var(--muted)}
+    .title{font-weight:800; letter-spacing:.2px}
+    .sub{ font-size:12px; color:var(--muted) }
+    .pill{
+      border-radius:999px; padding:8px 10px; font-size:12px; color:#d8d8de;
+      background: linear-gradient(180deg,#2a2a30,#202026);
+      border:1px solid var(--border);
+    }
+
+    /* Display */
     .display{
-      background:linear-gradient(180deg, #161616, #151515);
-      padding:18px 16px; border-radius:var(--radius);
-      box-shadow:0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.35);
+      margin: 6px 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg,#141416,#121214);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--shadow);
+      padding: 18px 16px;
     }
     .expr{
-      min-height:24px;
-      color:var(--muted);
-      font-size:14px;
-      letter-spacing:0.3px;
-      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      min-height: 22px; color: var(--muted); font-size: 14px; letter-spacing:.3px;
+      overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
     }
     .answer{
-      margin-top:6px;
-      font-size:38px; line-height:1.15; font-variant-numeric:tabular-nums;
-      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      margin-top: 6px;
+      font-size: 44px;
+      line-height: 1.1;
+      letter-spacing: .6px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 0 rgba(0,0,0,.35);
     }
-    .grid{
+
+    /* Keys grid */
+    .keys{
       display:grid;
       grid-template-columns: repeat(4, 1fr);
-      gap:10px;
+      gap:12px;
     }
-    button.key{
+    .key{
       -webkit-tap-highlight-color: transparent;
+      user-select:none;
       appearance:none; border:none; outline:none; cursor:pointer;
-      padding:16px 0; border-radius:16px;
-      font-size:18px; font-weight:600; color:#e7e7e7;
-      background:linear-gradient(180deg, var(--key), #2f2f2f);
+      border-radius: 16px;
+      padding: 16px 0;
+      font-size: 18px; font-weight: 700; letter-spacing: .2px;
+      color:#ececf2;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 30%) top/100% 40% no-repeat,
+        linear-gradient(180deg, #2b2b31, #1f1f24);
+      border:1px solid var(--border);
       box-shadow:
-        0 1px 0 rgba(255,255,255,0.05) inset,
-        0 8px 16px rgba(0,0,0,0.4);
-      transition: transform .03s ease, filter .2s ease, background .2s ease;
+        0 1px 0 rgba(255,255,255,.05) inset,
+        0 8px 18px rgba(0,0,0,.40);
+      transition: transform .06s ease, filter .2s ease, box-shadow .2s ease;
       touch-action:manipulation;
     }
-    button.key:active{ transform: translateY(1px); filter:brightness(0.98); }
-    .op{ background: linear-gradient(180deg, var(--key-op), #4b4b4b); }
-    .wide{ grid-column: span 2; }
-    .ghost{ color:var(--muted); }
-    .footer{
-      text-align:center; color:var(--muted); font-size:12px; opacity:0.7; user-select:none;
+    .key:active{ transform: translateY(1px); filter:brightness(.98) }
+    .op{ background:
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 30%) top/100% 40% no-repeat,
+        linear-gradient(180deg,#3a3a41,#2a2a31);
     }
+    .ghost{ color:#bdbdc7 }
+    .wide{ grid-column: span 2; }
+
+    /* Footer */
+    .footer{
+      margin-top: 12px;
+      text-align:center; color: var(--muted); font-size: 12px;
+      opacity:.8; user-select:none;
+    }
+
     /* Splash overlay */
     #splash{
       position:fixed; inset:0; z-index:9999;
-      background:radial-gradient(120% 120% at 50% 0%, #2b2b2b 0%, #171717 60%, #0e0e0e 100%);
       display:grid; place-items:center;
+      background: radial-gradient(120% 120% at 50% 0%, #2f2f36 0%, #1a1a1f 65%, #121215 100%);
     }
     .splash-card{
-      width:min(420px, 86vw);
-      border-radius:20px;
-      padding:26px 22px;
-      background:linear-gradient(180deg, #2c2c2c, #232323);
-      box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 30px 60px rgba(0,0,0,0.55);
+      width:min(440px, 90vw);
+      border-radius: 28px;
+      padding: 24px 22px;
+      background: linear-gradient(180deg, #232329, #1a1a20);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       text-align:center;
     }
     .logoMark{
-      width:64px; height:64px; margin:0 auto 10px;
-      border-radius:16px;
-      background:linear-gradient(180deg,#3d3d3d,#2d2d2d);
-      display:grid; place-items:center; font-weight:800; font-size:22px; color:#d6d6d6;
-      box-shadow:0 1px 0 rgba(255,255,255,0.06) inset;
+      min-width:72px; height:72px; padding:0 14px; border-radius:18px; margin: 2px auto 12px;
+      display:grid; place-items:center;
+      background: linear-gradient(180deg,#3d3d44,#2b2b32);
+      box-shadow: 0 1px 0 rgba(255,255,255,.06) inset;
+      color:#d8d8de; font-weight:900; font-size:22px;
+      position:relative; overflow:hidden;
+      font-variant-ligatures: none;
     }
-    .splash-title{font-weight:800; font-size:20px; letter-spacing:.3px;}
-    .splash-sub{color:#bdbdbd; font-size:13px; margin-top:6px}
-    .trust{
-      margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
-      color:#9b9b9b; font-size:11px;
+    .gloss{
+      content:"";
+      position:absolute; inset:0; pointer-events:none;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), transparent 45%);
+      border-radius: 18px;
+      mix-blend-mode: screen;
     }
-    .chip{
-      padding:6px 10px; border-radius:999px; background:#1f1f1f; border:1px solid #2c2c2c;
-    }
-    .spinner{
-      margin:16px auto 0; width:26px; height:26px; border-radius:50%;
-      border:3px solid #444; border-top-color:#9f9f9f; animation:spin 0.8s linear infinite;
-    }
+    .splash-title{font-weight:900; font-size:22px; letter-spacing:.3px}
+    .splash-sub{color:#bdbdc7; font-size:13px; margin-top:6px}
+    .trust{ margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; color:#a7a7b2; font-size:11px; }
+    .chip{ padding:6px 10px; border-radius:999px; background:#202026; border:1px solid var(--border); }
+    .spinner{ margin:16px auto 0; width:26px; height:26px; border-radius:50%; border:3px solid #444; border-top-color:#bdbdc7; animation:spin .8s linear infinite; }
     @keyframes spin{to{transform:rotate(360deg)}}
-    /* Little shake when revealing IDK */
-    .shake{ animation:shake .35s ease; }
-    @keyframes shake{
-      0%,100%{ transform:translateX(0) }
-      25%{ transform:translateX(-3px) }
-      50%{ transform:translateX(3px) }
-      75%{ transform:translateX(-2px) }
+    .shake{ animation:shake .35s ease }
+    @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 50%{transform:translateX(3px)} 75%{transform:translateX(-2px)} }
+
+    /* Decorative background grid (subtle) */
+    .bg-grid{
+      pointer-events:none; position:fixed; inset:0; opacity:.06;
+      background-image:
+        linear-gradient(90deg, #fff 1px, transparent 1px),
+        linear-gradient(#fff 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(60% 60% at 50% 30%, #000 40%, transparent 100%);
     }
   </style>
 </head>
 <body>
-  <div id="splash" role="dialog" aria-label="Launching GreyCalc Pro">
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Faux splash (shows on load; feels native when added to Home Screen) -->
+  <div id="splash" role="dialog" aria-label="Launching cælc">
     <div class="splash-card">
-      <div class="logoMark">GC</div>
-      <div class="splash-title">GreyCalc&nbsp;Pro</div>
+      <div class="logoMark"><div class="gloss"></div>cælc</div>
+      <div class="splash-title">cælc</div>
       <div class="splash-sub">Professional-grade calculation suite</div>
       <div class="trust">
-        <div class="chip">ISO-like Look™</div>
-        <div class="chip">AES-ish UI™</div>
-        <div class="chip">Offline-Ready</div>
+        <div class="chip">Precision UI</div>
+        <div class="chip">Home Screen</div>
+        <div class="chip">Offline-friendly*</div>
       </div>
       <div class="spinner" aria-hidden="true"></div>
     </div>
   </div>
 
-  <main class="app">
-    <header class="chrome">
-      <div class="brand">
-        <div class="badge">GC</div>
-        <div>
-          <div class="title">GreyCalc Pro</div>
-          <div class="subtitle">Precision • Reliability • Ambiguity</div>
+  <div class="wrap">
+    <div class="phone-frame">
+      <div class="chrome">
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo">cælc</div>
+            <div>
+              <div class="title">cælc</div>
+              <div class="sub">Precision • Reliability • Ambiguity</div>
+            </div>
+          </div>
+          <div class="pill">v1.1</div>
         </div>
+
+        <div class="display" aria-live="polite" aria-atomic="true">
+          <div id="expr" class="expr">0</div>
+          <div id="ans" class="answer">0</div>
+        </div>
+
+        <div class="keys" aria-label="Calculator keypad">
+          <button class="key ghost" data-action="ac">AC</button>
+          <button class="key ghost" data-put="(">(</button>
+          <button class="key ghost" data-put=")">)</button>
+          <button class="key op" data-op="÷">÷</button>
+
+          <button class="key" data-put="7">7</button>
+          <button class="key" data-put="8">8</button>
+          <button class="key" data-put="9">9</button>
+          <button class="key op" data-op="×">×</button>
+
+          <button class="key" data-put="4">4</button>
+          <button class="key" data-put="5">5</button>
+          <button class="key" data-put="6">6</button>
+          <button class="key op" data-op="−">−</button>
+
+          <button class="key" data-put="1">1</button>
+          <button class="key" data-put="2">2</button>
+          <button class="key" data-put="3">3</button>
+          <button class="key op" data-op="+">+</button>
+
+          <button class="key wide" data-put="0">0</button>
+          <button class="key" data-put=".">.</button>
+          <button class="key op" data-equals="=">=</button>
+        </div>
+
+        <div class="footer">© cælc DJG2025</div>
       </div>
-      <div class="subtitle">v1.0</div>
-    </header>
-
-    <section class="display" aria-live="polite" aria-atomic="true">
-      <div id="expr" class="expr">0</div>
-      <div id="ans" class="answer">0</div>
-    </section>
-
-    <section class="grid" aria-label="Calculator keypad">
-      <button class="key ghost" data-action="ac">AC</button>
-      <button class="key ghost" data-put="(">(</button>
-      <button class="key ghost" data-put=")">)</button>
-      <button class="key op" data-op="÷">÷</button>
-
-      <button class="key" data-put="7">7</button>
-      <button class="key" data-put="8">8</button>
-      <button class="key" data-put="9">9</button>
-      <button class="key op" data-op="×">×</button>
-
-      <button class="key" data-put="4">4</button>
-      <button class="key" data-put="5">5</button>
-      <button class="key" data-put="6">6</button>
-      <button class="key op" data-op="−">−</button>
-
-      <button class="key" data-put="1">1</button>
-      <button class="key" data-put="2">2</button>
-      <button class="key" data-put="3">3</button>
-      <button class="key op" data-op="+">+</button>
-
-      <button class="key wide" data-put="0">0</button>
-      <button class="key" data-put=".">.</button>
-      <button class="key op" data-equals="=">=</button>
-    </section>
-
-    <div class="footer">© GreyCalc Labs — All answers: “I don’t know”.</div>
-  </main>
+    </div>
+  </div>
 
   <script>
-    // Splash: show briefly on load (also feels like a native splash when added to Home Screen)
-    window.addEventListener('load', () => {
-      setTimeout(() => document.getElementById('splash').style.display = 'none', 900);
+    // Splash timing (feels native on iOS Home Screen)
+    window.addEventListener('load', ()=> {
+      setTimeout(() => document.getElementById('splash').style.display = 'none', 950);
     });
 
-    // Simple faux calculator: builds an expression string but never computes.
+    // Haptics helper (iOS Safari vibrate is a no-op on some devices; harmless to call)
+    const buzz = (ms=10)=>{ try { navigator.vibrate && navigator.vibrate(ms); } catch(_){} };
+
+    // Faux calculator logic — builds expression but never evaluates
     (function(){
       const exprEl = document.getElementById('expr');
       const ansEl  = document.getElementById('ans');
       let expr = '';
 
-      function refresh(){
-        exprEl.textContent = expr.length ? expr : '0';
-      }
-      function put(s){
-        expr += s;
-        refresh();
-      }
-      function clearAll(){
-        expr = '';
-        ansEl.textContent = '0';
-        refresh();
-      }
-      function idk(){
+      const refresh = () => { exprEl.textContent = expr.length ? expr : '0'; };
+      const put = (s) => { expr += s; refresh(); buzz(8); };
+      const clearAll = () => { expr = ''; ansEl.textContent = '0'; refresh(); buzz(6); };
+      const idk = () => {
         ansEl.textContent = "I don't know";
-        ansEl.classList.remove('shake'); // retrigger animation
-        void ansEl.offsetWidth;
-        ansEl.classList.add('shake');
-      }
+        ansEl.classList.remove('shake'); void ansEl.offsetWidth; ansEl.classList.add('shake');
+        buzz(12);
+      };
 
       document.querySelectorAll('button.key').forEach(btn=>{
         btn.addEventListener('click', ()=>{
@@ -252,7 +288,7 @@
         }, {passive:true});
       });
 
-      // Basic keyboard support (won’t show iOS keyboard in standalone; still handy on desktop)
+      // Optional desktop keyboard support
       window.addEventListener('keydown', (e)=>{
         const k = e.key;
         if (/[0-9]/.test(k)) { put(k); }
@@ -268,13 +304,6 @@
         }
       });
     })();
-
-    // Register a tiny service worker for offline use
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(()=>{ /* ignore */ });
-      });
-    }
   </script>
 </body>
 </html>
